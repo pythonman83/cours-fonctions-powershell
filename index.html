@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="keywords" content="PowerShell, fonction, cours, débutant, Windows 10, Windows 11, script, cmdlet, afficher, paramètre, variable, interaction, commandes, quiz, atelier">
+<meta name="author" content="MODE 83">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="theme-color" content="#0a0a0f">
+<title>Les fonctions PowerShell — Cours pour grands débutants | MODE 83</title>
+<meta name="description" content="Cours complet et progressif pour apprendre à créer et utiliser une fonction PowerShell. Pour grands débutants, 100% natif Windows 10/11, sans prérequis.">
+
+<!-- Bootstrap 5.3.0 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Polices : Playfair Display (titres), Atkinson Hyperlegible (texte, lisibilite), JetBrains Mono (code) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  /* Charte obsidienne / doree */
+  --obsidian:      #0a0a0f;
+  --obsidian-2:    #0e0e16;
+  --panel:         rgba(255,255,255,0.035);
+  --panel-strong:  rgba(255,255,255,0.06);
+  --gold:          #d4af37;
+  --gold-soft:     #f0d98c;
+  --gold-line:     rgba(212,175,55,0.22);
+  --gold-glow:     rgba(212,175,55,0.10);
+  --ink:           #ece9e3;
+  --ink-muted:     #a59f97;
+  --ok:            #5bd29a;
+  --alert:         #ff6b6b;
+  --info:          #6cb6ff;
+  --code-bg:       #08080d;
+
+  --f-display: 'Playfair Display', Georgia, serif;
+  --f-body:    'Atkinson Hyperlegible', system-ui, sans-serif;
+  --f-mono:    'JetBrains Mono', 'Consolas', monospace;
+}
+
+*{ scroll-behavior:smooth; }
+
+body{
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(212,175,55,0.07), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, rgba(212,175,55,0.05), transparent 55%),
+    var(--obsidian);
+  color:var(--ink);
+  font-family:var(--f-body);
+  font-size:1.08rem;
+  line-height:1.7;
+  letter-spacing:.1px;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:5rem;
+}
+
+h1,h2,h3,h4,.display-face{ font-family:var(--f-display); }
+
+::selection{ background:rgba(212,175,55,0.3); color:#fff; }
+
+/* ---------- Barre de navigation ---------- */
+.topbar{
+  position:sticky; top:0; z-index:1030;
+  background:rgba(8,8,13,0.82);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--gold-line);
+}
+.topbar .brand{
+  font-family:var(--f-display); font-weight:700; color:var(--gold-soft);
+  letter-spacing:.5px; font-size:1.15rem;
+}
+.topbar .nav-link{ color:var(--ink-muted); font-size:.98rem; padding:.35rem .7rem; }
+.topbar .nav-link:hover, .topbar .nav-link.active{ color:var(--gold-soft); }
+
+/* ---------- Hero ---------- */
+.hero{ padding:5.5rem 0 3rem; position:relative; overflow:hidden; }
+.hero .eyebrow{
+  font-family:var(--f-mono); font-size:.86rem; letter-spacing:3px;
+  text-transform:uppercase; color:var(--gold); opacity:.9;
+}
+.hero h1{
+  font-weight:900; font-size:clamp(2.6rem,6vw,4.6rem); line-height:1.05;
+  margin:.6rem 0 1rem;
+  background:linear-gradient(120deg,#fff 10%, var(--gold-soft) 55%, var(--gold) 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.hero .lead{ color:var(--ink-muted); max-width:46ch; font-size:1.18rem; }
+.hero .badges span{
+  display:inline-block; font-family:var(--f-mono); font-size:.82rem;
+  border:1px solid var(--gold-line); color:var(--gold-soft);
+  padding:.3rem .7rem; border-radius:999px; margin:.25rem .35rem .25rem 0;
+  background:var(--gold-glow);
+}
+
+/* Mini console animee du hero */
+.term{
+  background:var(--code-bg); border:1px solid var(--gold-line);
+  border-radius:14px; box-shadow:0 20px 60px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.02) inset;
+  overflow:hidden; font-family:var(--f-mono); font-size:.95rem;
+}
+.term .term-bar{
+  display:flex; align-items:center; gap:.45rem; padding:.6rem .9rem;
+  border-bottom:1px solid rgba(255,255,255,.06); background:rgba(255,255,255,.02);
+}
+.term .dot{ width:11px; height:11px; border-radius:50%; }
+.term .dot.r{ background:#ff5f56; } .term .dot.y{ background:#ffbd2e; } .term .dot.g{ background:#27c93f; }
+.term .term-title{ margin-left:.5rem; color:var(--ink-muted); font-size:.8rem; }
+.term .term-body{ padding:1rem 1.1rem; min-height:230px; }
+.term .line{ white-space:pre-wrap; margin:0; }
+.term .prompt{ color:var(--gold); }
+.term .cmd{ color:#e8e6e3; }
+.term .kw{ color:var(--gold-soft); }
+.term .str{ color:var(--ok); }
+.term .out{ color:#cfd8e3; }
+.term .cur{ display:inline-block; width:9px; height:1.15em; background:var(--gold);
+  vertical-align:-2px; animation:blink 1s steps(1) infinite; }
+@keyframes blink{ 50%{ opacity:0; } }
+
+/* ---------- Programme / roadmap ---------- */
+.roadmap .step{
+  border:1px solid var(--gold-line); border-radius:14px; padding:1.1rem 1.2rem;
+  background:var(--panel); height:100%;
+}
+.roadmap .step .num{
+  font-family:var(--f-mono); color:var(--gold); font-size:.85rem; letter-spacing:2px;
+}
+.roadmap .step h3{ font-size:1.18rem; margin:.3rem 0 .3rem; color:#fff; }
+.roadmap .step .time{ color:var(--ink-muted); font-size:.92rem; }
+
+/* ---------- Sections ---------- */
+.section{ padding:3.2rem 0 1rem; }
+.section .kicker{
+  font-family:var(--f-mono); font-size:.8rem; letter-spacing:3px; text-transform:uppercase;
+  color:var(--gold); display:flex; align-items:center; gap:.6rem; margin-bottom:.4rem;
+}
+.section .kicker::before{ content:""; width:34px; height:1px; background:var(--gold-line); }
+.section h2{ font-size:clamp(1.9rem,3.5vw,2.7rem); font-weight:700; color:#fff; margin-bottom:.6rem; }
+.section .intro{ color:var(--ink-muted); max-width:70ch; font-size:1.12rem; }
+
+.card-glass{
+  background:var(--panel); border:1px solid var(--gold-line); border-radius:16px;
+  padding:1.5rem 1.5rem; backdrop-filter:blur(8px);
+}
+.card-glass + .card-glass{ margin-top:1.2rem; }
+
+/* Analogie */
+.analogy{
+  display:flex; gap:1rem; align-items:flex-start;
+  border-left:3px solid var(--gold); padding:.4rem 0 .4rem 1.1rem;
+}
+.analogy .ico{ font-size:1.6rem; line-height:1; }
+
+/* ---------- Blocs de code ---------- */
+.code-wrap{ position:relative; margin:1.1rem 0; }
+.code-head{
+  display:flex; align-items:center; justify-content:space-between;
+  background:#101019; border:1px solid var(--gold-line); border-bottom:none;
+  border-radius:12px 12px 0 0; padding:.5rem .9rem;
+}
+.code-head .label{ font-family:var(--f-mono); font-size:.78rem; color:var(--gold-soft); letter-spacing:1px; }
+.code-head .btn-copy{
+  font-family:var(--f-mono); font-size:.75rem; color:var(--ink-muted);
+  background:transparent; border:1px solid var(--gold-line); border-radius:7px;
+  padding:.18rem .6rem; cursor:pointer; transition:.18s;
+}
+.code-head .btn-copy:hover{ color:var(--obsidian); background:var(--gold-soft); border-color:var(--gold-soft); }
+.code-head .btn-copy.done{ color:var(--obsidian); background:var(--ok); border-color:var(--ok); }
+pre.code{
+  margin:0; background:var(--code-bg); border:1px solid var(--gold-line);
+  border-radius:0 0 12px 12px; padding:1.05rem 1.1rem; overflow-x:auto;
+  font-family:var(--f-mono); font-size:.98rem; line-height:1.65; color:#dfe3ea;
+}
+pre.code .c{ color:#7d8590; font-style:italic; }      /* commentaire */
+pre.code .k{ color:var(--gold-soft); }                /* mot cle */
+pre.code .v{ color:#9ad0ff; }                          /* variable */
+pre.code .s{ color:var(--ok); }                        /* chaine */
+pre.code .f{ color:#e3b341; }                          /* fonction/cmdlet */
+pre.code .n{ color:#ff9e64; }                          /* nombre */
+
+/* Sortie console simulee */
+.run-row{ margin-top:.4rem; }
+.btn-run{
+  font-family:var(--f-mono); font-size:.84rem; color:var(--gold-soft);
+  background:var(--gold-glow); border:1px solid var(--gold-line);
+  border-radius:8px; padding:.4rem .9rem; cursor:pointer; transition:.18s;
+}
+.btn-run:hover{ background:var(--gold-soft); color:var(--obsidian); }
+.console-out{
+  display:none; margin-top:.7rem; background:#06060b; border:1px dashed var(--gold-line);
+  border-radius:10px; padding:.9rem 1.05rem; font-family:var(--f-mono);
+  font-size:.95rem; white-space:pre-wrap; line-height:1.6;
+}
+.console-out.show{ display:block; animation:fadeIn .25s ease; }
+.console-out .ot{ color:#cfd8e3; } .console-out .og{ color:var(--gold-soft); }
+.console-out .ok{ color:var(--ok); } .console-out .oa{ color:var(--alert); }
+.console-out .om{ color:var(--ink-muted); }
+@keyframes fadeIn{ from{ opacity:0; transform:translateY(4px);} to{opacity:1;transform:none;} }
+
+/* Encadres pedagogiques */
+.callout{ border-radius:12px; padding:1rem 1.15rem; margin:1.1rem 0; border:1px solid; }
+.callout .t{ font-weight:700; display:flex; align-items:center; gap:.5rem; margin-bottom:.25rem; }
+.callout.tip{ background:rgba(91,210,154,.07); border-color:rgba(91,210,154,.3); }
+.callout.tip .t{ color:var(--ok); }
+.callout.warn{ background:rgba(255,107,107,.07); border-color:rgba(255,107,107,.3); }
+.callout.warn .t{ color:var(--alert); }
+.callout.info{ background:rgba(108,182,255,.07); border-color:rgba(108,182,255,.3); }
+.callout.info .t{ color:var(--info); }
+
+/* Anatomie d'une fonction */
+.anatomy{ font-family:var(--f-mono); font-size:1.02rem; line-height:2.1; }
+.anatomy .tag{ position:relative; cursor:default; }
+.part-kw{ color:var(--gold-soft); border-bottom:2px dotted var(--gold); }
+.part-verb{ color:#9ad0ff; border-bottom:2px dotted #9ad0ff; }
+.part-noun{ color:#ff9e64; border-bottom:2px dotted #ff9e64; }
+.part-body{ color:var(--ok); border-bottom:2px dotted var(--ok); }
+.legend span{ display:inline-flex; align-items:center; gap:.4rem; margin:.2rem 1rem .2rem 0; font-size:.92rem; }
+.legend .sw{ width:14px; height:14px; border-radius:3px; display:inline-block; }
+
+/* Verbes approuves */
+.verb-grid .v-chip{
+  font-family:var(--f-mono); border:1px solid var(--gold-line); border-radius:9px;
+  padding:.55rem .7rem; background:var(--panel); text-align:center;
+}
+.verb-grid .v-chip b{ color:var(--gold-soft); display:block; }
+.verb-grid .v-chip small{ color:var(--ink-muted); }
+
+/* Quiz */
+.quiz .q{ border:1px solid var(--gold-line); border-radius:14px; padding:1.2rem 1.3rem; background:var(--panel); margin-bottom:1rem; }
+.quiz .q .qn{ font-family:var(--f-mono); color:var(--gold); font-size:.8rem; letter-spacing:2px; }
+.quiz .q p.qt{ font-size:1.12rem; color:#fff; margin:.35rem 0 .8rem; }
+.quiz .opt{
+  display:block; width:100%; text-align:left; margin-bottom:.5rem;
+  background:var(--panel-strong); border:1px solid var(--gold-line); color:var(--ink);
+  border-radius:10px; padding:.7rem .95rem; cursor:pointer; transition:.15s; font-size:1.02rem;
+}
+.quiz .opt:hover{ border-color:var(--gold); }
+.quiz .opt.correct{ background:rgba(91,210,154,.16); border-color:var(--ok); color:#eafff5; }
+.quiz .opt.wrong{ background:rgba(255,107,107,.14); border-color:var(--alert); color:#ffecec; }
+.quiz .opt:disabled{ cursor:default; }
+.quiz .feedback{ font-size:.96rem; margin-top:.4rem; min-height:1.2em; }
+.quiz-score{
+  font-family:var(--f-mono); text-align:center; font-size:1.25rem; color:var(--gold-soft);
+  border:1px solid var(--gold-line); border-radius:12px; padding:1rem; background:var(--gold-glow);
+}
+
+/* Atelier apres-midi : checklist */
+.checklist .item{
+  display:flex; gap:.9rem; align-items:flex-start; padding:.85rem 1rem;
+  border:1px solid var(--gold-line); border-radius:12px; background:var(--panel); margin-bottom:.7rem;
+  cursor:pointer; transition:.15s;
+}
+.checklist .item:hover{ border-color:var(--gold); }
+.checklist .box{
+  width:24px; height:24px; flex:0 0 24px; border:2px solid var(--gold-line); border-radius:6px;
+  display:flex; align-items:center; justify-content:center; color:var(--obsidian);
+  font-weight:700; transition:.15s; margin-top:.1rem;
+}
+.checklist .item.done .box{ background:var(--gold); border-color:var(--gold); }
+.checklist .item.done .txt{ color:var(--ink-muted); text-decoration:line-through; }
+.checklist .txt b{ color:#fff; }
+.progress-thin{ height:8px; background:rgba(255,255,255,.06); border-radius:99px; overflow:hidden; }
+.progress-thin > span{ display:block; height:100%; width:0; background:linear-gradient(90deg,var(--gold),var(--gold-soft)); transition:width .3s; }
+
+/* Memo final */
+.memo{ font-family:var(--f-mono); font-size:.96rem; line-height:1.8; }
+.memo .lbl{ color:var(--gold); }
+
+/* Footer */
+footer.site{ border-top:1px solid var(--gold-line); margin-top:3rem; padding:2rem 0; color:var(--ink-muted); }
+
+/* ---------- Bouton ascenseur retour haut ---------- */
+#elevator{
+  position:fixed; right:22px; bottom:26px; z-index:1040;
+  width:54px; height:54px; border-radius:14px; cursor:pointer;
+  background:linear-gradient(160deg,#15151f,#0c0c12);
+  border:1px solid var(--gold-line);
+  display:flex; align-items:center; justify-content:center;
+  opacity:0; transform:translateY(16px) scale(.9); pointer-events:none;
+  transition:.3s; box-shadow:0 10px 30px rgba(0,0,0,.5);
+}
+#elevator.show{ opacity:1; transform:none; pointer-events:auto; }
+#elevator:hover{ border-color:var(--gold); box-shadow:0 0 0 4px var(--gold-glow), 0 10px 30px rgba(0,0,0,.5); }
+#elevator svg{ width:24px; height:24px; }
+#elevator .arr{ stroke:var(--gold-soft); }
+#elevator small{ position:absolute; bottom:-18px; font-family:var(--f-mono); font-size:.62rem; color:var(--ink-muted); }
+
+/* Reveal au defilement */
+.reveal{ opacity:0; transform:translateY(22px); transition:opacity .6s ease, transform .6s ease; }
+.reveal.in{ opacity:1; transform:none; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ scroll-behavior:auto !important; }
+  .reveal{ opacity:1; transform:none; transition:none; }
+  .cur{ animation:none; }
+}
+
+/* Impression / PDF */
+@media print{
+  body{ background:#fff; color:#111; }
+  .topbar, #elevator, .btn-run, .btn-copy, .quiz, .checklist{ display:none !important; }
+  .card-glass, pre.code, .callout{ border-color:#ccc; background:#fafafa; }
+  .hero h1{ -webkit-text-fill-color:#111; color:#111; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== NAV ===================== -->
+<nav class="topbar">
+  <div class="container d-flex align-items-center py-2">
+    <a href="#top" class="brand text-decoration-none me-auto">MODE&nbsp;83 · PowerShell</a>
+    <div class="d-none d-lg-flex">
+      <a class="nav-link" href="#concept">Concept</a>
+      <a class="nav-link" href="#premiere">1re fonction</a>
+      <a class="nav-link" href="#afficher">Afficher</a>
+      <a class="nav-link" href="#variables">Variables</a>
+      <a class="nav-link" href="#parametres">Paramètres</a>
+      <a class="nav-link" href="#interaction">Interaction</a>
+      <a class="nav-link" href="#commandes">Commandes</a>
+      <a class="nav-link" href="#quiz">Quiz</a>
+      <a class="nav-link" href="#atelier">Atelier</a>
+    </div>
+  </div>
+</nav>
+
+<span id="top"></span>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="eyebrow">Cours du matin · TSSR · Grands débutants</div>
+        <h1>Les fonctions<br>PowerShell</h1>
+        <p class="lead">Apprenez pas à pas à créer et utiliser une fonction. <br> Ce matin, la théorie et les exemples. <br> Cet après-midi, vous construisez votre propre mini-outil d'administration en autonomie.</p>
+        <div class="badges mt-3">
+          <span>100% natif Windows 10/11</span>
+          <span>Aucun prérequis</span>
+          <span>PowerShell 5.1</span>
+          <span>Exemples copiables</span>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="term reveal">
+          <div class="term-bar">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span class="term-title">Windows PowerShell</span>
+          </div>
+          <div class="term-body" id="heroTerm"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== PROGRAMME ===================== -->
+<section class="section" id="programme">
+  <div class="container">
+    <div class="kicker reveal">Le programme de la matinée</div>
+    <h2 class="reveal">Quatre étapes vers l'autonomie</h2>
+    <div class="row g-3 roadmap mt-2">
+      <div class="col-md-3 reveal"><div class="step"><div class="num">ÉTAPE 01</div><h3>Comprendre</h3><div class="time">Ce qu'est une fonction, et pourquoi elle nous simplifie la vie.</div></div></div>
+      <div class="col-md-3 reveal"><div class="step"><div class="num">ÉTAPE 02</div><h3>Écrire</h3><div class="time">Sa première fonction : afficher, stocker, paramétrer.</div></div></div>
+      <div class="col-md-3 reveal"><div class="step"><div class="num">ÉTAPE 03</div><h3>Interroger</h3><div class="time">Les commandes natives pour lire l'état d'un poste.</div></div></div>
+      <div class="col-md-3 reveal"><div class="step"><div class="num">ÉTAPE 04</div><h3>Construire</h3><div class="time">L'atelier de l'après-midi : votre mini-outil de diagnostic.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 1. CONCEPT ===================== -->
+<section class="section" id="concept">
+  <div class="container">
+    <div class="kicker reveal">Étape 01 — Comprendre</div>
+    <h2 class="reveal">C'est quoi une fonction ?</h2>
+    <p class="intro reveal">Une fonction, c'est tout simplement un <strong>bloc d'instructions auquel on donne un nom</strong>. <br> Une fois ce nom créé, il suffit de l'écrire pour relancer tout le bloc — autant de fois qu'on veut.</p>
+
+    <div class="card-glass reveal mt-4">
+      <div class="analogy">
+        <div class="ico">🍳</div>
+        <div>
+          <h3 style="font-size:1.25rem;color:#fff;">L'analogie de la recette</h3>
+          <p class="mb-0" style="color:var(--ink-muted);">Imaginez une recette de crêpes notée sur une fiche. <br> La <em>fiche</em>, c'est la <strong>définition</strong> de la fonction : on l'écrit une seule fois. <br> Dire « je fais la recette des crêpes », c'est <strong>appeler</strong> la fonction : on relance toutes les étapes d'un coup, sans les réécrire. <br> Et si on change la recette sur la fiche, toutes les prochaines crêpes en profitent.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-glass reveal">
+      <h3 style="font-size:1.2rem;color:#fff;">Pourquoi on en a besoin ?</h3>
+      <div class="row g-3 mt-1">
+        <div class="col-md-4"><strong style="color:var(--gold-soft);">Ne pas se répéter</strong><p class="mb-0" style="color:var(--ink-muted);">On écrit le code une fois, on le réutilise partout.</p></div>
+        <div class="col-md-4"><strong style="color:var(--gold-soft);">Y voir clair</strong><p class="mb-0" style="color:var(--ink-muted);"><code>Show-Disques</code> est plus lisible que 10 lignes mélangées.</p></div>
+        <div class="col-md-4"><strong style="color:var(--gold-soft);">Corriger en un point</strong><p class="mb-0" style="color:var(--ink-muted);">Un bug ? On corrige la fonction, et tout est réparé.</p></div>
+      </div>
+    </div>
+
+    <div class="callout info reveal">
+      <div class="t">ℹ️ Avant de commencer</div>
+      Ouvrez <strong>Windows PowerShell</strong> (menu Démarrer, tapez « powershell »). <br> Une fenêtre bleu nuit s'ouvre : c'est votre terrain de jeu. <br> Tout ce qui suit fonctionne tel quel, sans rien installer.
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 2. PREMIERE FONCTION ===================== -->
+<section class="section" id="premiere">
+  <div class="container">
+    <div class="kicker reveal">Étape 02 — Écrire</div>
+    <h2 class="reveal">Ma première fonction</h2>
+    <p class="intro reveal">La structure est toujours la même : le mot-clé <code>function</code>, un <strong>nom</strong>, puis le code entre <strong>accolades</strong> <code>{ }</code>.</p>
+
+    <!-- Anatomie -->
+    <div class="card-glass reveal mt-4">
+      <h3 style="font-size:1.2rem;color:#fff;">L'anatomie d'une fonction</h3>
+      <div class="anatomy mt-2">
+        <span class="part-kw">function</span>
+        <span class="part-verb">Show</span>-<span class="part-noun">Bonjour</span>
+        <span class="part-body">{ ... le code ici ... }</span>
+      </div>
+      <div class="legend mt-3">
+        <span><span class="sw" style="background:#f0d98c"></span> <b>function</b> : le mot-clé obligatoire</span>
+        <span><span class="sw" style="background:#9ad0ff"></span> <b>Verbe</b> : ce que ça fait (Show, Get…)</span>
+        <span><span class="sw" style="background:#ff9e64"></span> <b>Nom</b> : sur quoi ça agit</span>
+        <span><span class="sw" style="background:#5bd29a"></span> <b>{ }</b> : le corps, les instructions</span>
+      </div>
+    </div>
+
+    <div class="callout tip reveal">
+      <div class="t">✅ La règle d'or du nom : Verbe-Nom</div>
+      En PowerShell, on nomme toujours une fonction <strong>Verbe-Nom</strong> (un tiret au milieu). <br> Comme <code>Get-Process</code> ou <code>Show-Disques</code>. <br> C'est la convention officielle, et le jury y est attentif.
+    </div>
+
+    <!-- Exemple 1 -->
+    <div class="code-wrap reveal" data-snippet="ex1">
+      <div class="code-head"><span class="label">EXEMPLE 1 — définir puis appeler</span><button class="btn-copy">Copier</button></div>
+<pre class="code"><span class="c"># On DEFINIT la fonction (on ecrit la fiche recette)</span>
+<span class="k">function</span> <span class="f">Show-Bonjour</span> {
+    <span class="c"># Affiche un message a l'ecran</span>
+    <span class="f">Write-Host</span> <span class="s">"Bonjour les stagiaires !"</span>
+}
+
+<span class="c"># On APPELLE la fonction (on lance la recette)</span>
+<span class="f">Show-Bonjour</span></pre>
+    </div>
+    <div class="run-row reveal">
+      <button class="btn-run" data-target="out1">▶ Voir le résultat dans la console</button>
+      <div class="console-out" id="out1"><span class="ot">Bonjour les stagiaires !</span></div>
+    </div>
+
+    <div class="callout warn reveal">
+      <div class="t">⚠️ Définir n'est pas appeler</div>
+      Si vous écrivez seulement la définition, <strong>rien ne s'affiche</strong> : vous avez juste rangé la fiche recette. <br> Il faut <strong>appeler</strong> la fonction (écrire son nom) pour qu'elle s'exécute.
+    </div>
+
+    <!-- Exemple 2 -->
+    <p class="reveal mt-4" style="color:var(--ink-muted);">Une fonction peut contenir <strong>plusieurs lignes</strong>. Elles s'exécutent de haut en bas, dans l'ordre.</p>
+    <div class="code-wrap reveal" data-snippet="ex2">
+      <div class="code-head"><span class="label">EXEMPLE 2 — plusieurs lignes</span><button class="btn-copy">Copier</button></div>
+<pre class="code"><span class="k">function</span> <span class="f">Show-Accueil</span> {
+    <span class="f">Write-Host</span> <span class="s">"==============================="</span>
+    <span class="f">Write-Host</span> <span class="s">"   OUTIL DE DIAGNOSTIC - MODE 83"</span>
+    <span class="f">Write-Host</span> <span class="s">"==============================="</span>
+}
+
+<span class="f">Show-Accueil</span></pre>
+    </div>
+    <div class="run-row reveal">
+      <button class="btn-run" data-target="out2">▶ Voir le résultat</button>
+      <div class="console-out" id="out2"><span class="ot">===============================
+   OUTIL DE DIAGNOSTIC - MODE 83
+===============================</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3. AFFICHER / COULEURS ===================== -->
+<section class="section" id="afficher">
+  <div class="container">
+    <div class="kicker reveal">Étape 02 — Écrire (suite)</div>
+    <h2 class="reveal">Afficher avec des couleurs</h2>
+    <p class="intro reveal">La commande <code>Write-Host</code> affiche du texte. On peut le colorer avec <code>-ForegroundColor</code> : c'est ce qui donnera son style à votre outil.</p>
+
+    <div class="code-wrap reveal" data-snippet="ex3">
+      <div class="code-head"><span class="label">EXEMPLE 3 — du texte en couleur</span><button class="btn-copy">Copier</button></div>
+<pre class="code"><span class="k">function</span> <span class="f">Show-Couleurs</span> {
+    <span class="f">Write-Host</span> <span class="s">" Tout va bien"</span>   -ForegroundColor <span class="s">Green</span>
+    <span class="f">Write-Host</span> <span class="s">" A surveiller"</span>   -ForegroundColor <span class="s">Yellow</span>
+    <span class="f">Write-Host</span> <span class="s">" Probleme !"</span>     -ForegroundColor <span class="s">Red</span>
+}
+
+<span class="f">Show-Couleurs</span></pre>
+    </div>
+    <div class="run-row reveal">
+      <button class="btn-run" data-target="out3">▶ Voir le résultat</button>
+      <div class="console-out" id="out3"><span class="ok"> Tout va bien</span>
+<span class="og"> A surveiller</span>
+<span class="oa"> Probleme !</span></div>
+    </div>
+
+    <div class="callout tip reveal">
+      <div class="t">✅ Couleurs disponibles</div>
+      <code>Black, DarkBlue, DarkGreen, DarkCyan, DarkRed, DarkMagenta, DarkYellow, Gray, DarkGray, Blue, Green, Cyan, Red, Magenta, Yellow, White</code>. <br> Pour votre thème, <strong>DarkYellow</strong> rend un bel effet doré sur fond sombre.
+    </div>
+
+    <div class="callout warn reveal">
+      <div class="t">⚠️ Le piège des accents</div>
+      Dans la console Windows, les accents (é, è, à…) peuvent mal s'afficher. <br> <strong>Astuce de pro</strong> : on écrit les textes affichés <strong>sans accents</strong> (« Memoire », « Demarre »). <br> Vos commentaires, eux, peuvent rester clairs. <br> C'est pour ça que tous les exemples sont sans accent.
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 4. VARIABLES ===================== -->
+<section class="section" id="variables">
+  <div class="container">
+    <div class="kicker reveal">Étape 02 — Écrire (suite)</div>
+    <h2 class="reveal">Stocker une information : les variables</h2>
+    <p class="intro reveal">Une variable est une <strong>boîte étiquetée</strong> qui retient une valeur. <br> En PowerShell, son nom commence toujours par <code>$</code>.</p>
+
+    <div class="code-wrap reveal mt-4" data-snippet="ex4">
+      <div class="code-head"><span class="label">EXEMPLE 4 — créer et utiliser une variable</span><button class="btn-copy">Copier</button></div>
+<pre class="code"><span class="c"># On range une valeur dans la boite $machine</span>
+<span class="v">$machine</span> = <span class="s">"POSTE-07"</span>
+
+<span class="c"># On affiche la valeur en l'inserant dans une phrase</span>
+<span class="f">Write-Host</span> <span class="s">" Machine : <span class="v">$machine</span>"</span></pre>
+    </div>
+    <div class="run-row reveal">
+      <button class="btn-run" data-target="out4">▶ Voir le résultat</button>
+      <div class="console-out" id="out4"><span class="ot"> Machine : POSTE-07</span></div>
+    </div>
+
+    <div class="callout info reveal">
+      <div class="t">ℹ️ Deux façons d'insérer une variable</div>
+      Une variable simple s'insère directement dans une chaîne entre guillemets : <code>"Machine : $machine"</code>.<br>
+      Quand on veut une <strong>propriété</strong> d'un objet, on l'entoure de <code>$( )</code> : <code>"Systeme : $($os.Caption)"</code>. <br> Retenez bien ce <code>$( )</code>, vous l'utiliserez beaucoup cet après-midi.
+    </div>
+
+    <p class="reveal" style="color:var(--ink-muted);">Une variable peut aussi stocker le <strong>résultat d'une commande</strong>, puis on pioche dedans :</p>
+    <div class="code-wrap reveal" data-snippet="ex5">
+      <div class="code-head"><span class="label">EXEMPLE 5 — stocker le résultat d'une commande</span><button class="btn-copy">Copier</button></div>
+<pre class="code"><span class="k">function</span> <span class="f">Show-Systeme</span> {
+    <span class="c"># Get-CimInstance interroge Windows et renvoie un objet</span>
+    <span class="v">$os</span> = <span class="f">Get-CimInstance</span> Win32_OperatingSystem
+    <span class="c"># On affiche deux proprietes de cet objet avec $( )</span>
+    <span class="f">Write-Host</span> <span class="s">" Systeme : $(<span class="v">$os</span>.Caption)"</span>
+    <span class="f">Write-Host</span> <span class="s">" Version : $(<span class="v">$os</span>.Version)"</span>
+}
+
+<span class="f">Show-Systeme</span></pre>
+    </div>
+    <div class="run-row reveal">
+      <button class="btn-run" data-target="out5">▶ Voir le résultat (exemple)</button>
+      <div class="console-out" id="out5"><span class="ot"> Systeme : Microsoft Windows 11 Professionnel
+ Version : 10.0.22631</span>
+<span class="om">  (les valeurs dependent de votre poste)</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 5. PARAMETRES ===================== -->
+<section class="section" id="parametres">
+  <div class="container">
+    <div class="kicker reveal">Étape 02 — Écrire (suite)</div>
+    <h2 class="reveal">Rendre la fonction réglable : les paramètres</h2>
+    <p class="intro reveal">Un paramètre, c'est une <strong>information qu'on donne à la fonction au moment de l'appeler</strong>. <br> La même fonction peut alors s'adapter. <br> On les déclare dans un bloc <code>param( )</code>.</p>
+
+    <div class="code-wrap reveal mt-4" data-snippet="ex6">
+      <div class="code-head"><span class="label">EXEMPLE 6 — une fonction avec un paramètre</span><button class="btn-copy">Copier</button></div>
+<pre class="code"><span class="k">function</span> <span class="f">Show-Salut</span> {
+    <span class="c"># On declare un parametre nomme $Prenom</span>
+    <span class="k">param</span>( [<span class="k">string</span>]<span class="v">$Prenom</span> )
+    <span class="c"># On l'utilise comme une variable normale</span>
+    <span class="f">Write-Host</span> <span class="s">" Bonjour <span class="v">$Prenom</span>, bienvenue !"</span> -ForegroundColor <span class="s">Yellow</span>
+}
+
+<span class="c"># On appelle la fonction en lui passant une valeur</span>
+<span class="f">Show-Salut</span> -Prenom <span class="s">"Catherine"</span>
+<span class="f">Show-Salut</span> -Prenom <span class="s">"Lucas"</span></pre>
+    </div>
+    <div class="run-row reveal">
+      <button class="btn-run" data-target="out6">▶ Voir le résultat</button>
+      <div class="console-out" id="out6"><span class="og"> Bonjour Catherine, bienvenue !</span>
+<span class="og"> Bonjour Lucas, bienvenue !</span></div>
+    </div>
+
+    <div class="callout tip reveal">
+      <div class="t">✅ Deux façons d'appeler</div>
+      Avec le nom : <code>Show-Salut -Prenom "Lucas"</code> (le plus clair). Ou sans le nom : <code>Show-Salut "Lucas"</code> (plus rapide). Les deux fonctionnent.
+    </div>
+
+    <p class="reveal" style="color:var(--ink-muted);">On peut donner une <strong>valeur par défaut</strong> : si l'utilisateur ne fournit rien, la fonction utilise cette valeur.</p>
+    <div class="code-wrap reveal" data-snippet="ex7">
+      <div class="code-head"><span class="label">EXEMPLE 7 — paramètre avec valeur par défaut</span><button class="btn-copy">Copier</button></div>
+<pre class="code"><span class="k">function</span> <span class="f">Show-Ligne</span> {
+    <span class="c"># Si on ne precise rien, la longueur sera 30</span>
+    <span class="k">param</span>( [<span class="k">int</span>]<span class="v">$Longueur</span> = <span class="n">30</span> )
+    <span class="c"># "=" * n repete le caractere n fois</span>
+    <span class="f">Write-Host</span> (<span class="s">"="</span> * <span class="v">$Longueur</span>) -ForegroundColor <span class="s">DarkYellow</span>
+}
+
+<span class="f">Show-Ligne</span>            <span class="c"># utilise 30 par defaut</span>
+<span class="f">Show-Ligne</span> -Longueur <span class="n">10</span></pre>
+    </div>
+    <div class="run-row reveal">
+      <button class="btn-run" data-target="out7">▶ Voir le résultat</button>
+      <div class="console-out" id="out7"><span class="og">==============================</span>
+<span class="og">==========</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 6. INTERACTION ===================== -->
+<section class="section" id="interaction">
+  <div class="container">
+    <div class="kicker reveal">Étape 02 — Écrire (fin)</div>
+    <h2 class="reveal">Dialoguer avec l'utilisateur</h2>
+    <p class="intro reveal">Pour <strong>poser une question</strong> et récupérer la réponse, on utilise <code>Read-Host</code>. <br> La saisie de l'utilisateur est rangée dans une variable.</p>
+
+    <div class="code-wrap reveal mt-4" data-snippet="ex8">
+      <div class="code-head"><span class="label">EXEMPLE 8 — poser une question</span><button class="btn-copy">Copier</button></div>
+<pre class="code"><span class="k">function</span> <span class="f">Show-Bienvenue</span> {
+    <span class="c"># On demande son prenom a l'utilisateur</span>
+    <span class="v">$nom</span> = <span class="f">Read-Host</span> <span class="s">" Quel est votre prenom"</span>
+    <span class="c"># On reutilise la reponse dans un message</span>
+    <span class="f">Write-Host</span> <span class="s">" Ravi de vous voir, <span class="v">$nom</span> !"</span> -ForegroundColor <span class="s">Green</span>
+}
+
+<span class="f">Show-Bienvenue</span></pre>
+    </div>
+    <div class="run-row reveal">
+      <button class="btn-run" data-target="out8">▶ Voir un exemple de déroulé</button>
+      <div class="console-out" id="out8"><span class="ot"> Quel est votre prenom: </span><span class="og">Sofia</span>
+<span class="ok"> Ravi de vous voir, Sofia !</span></div>
+    </div>
+
+    <div class="callout info reveal">
+      <div class="t">ℹ️ Faire une pause</div>
+      Très utile dans un menu : attendre que l'utilisateur appuie sur une touche avant de continuer. <br> C'est exactement le rôle de la petite fonction <code>Wait-Pause</code> que vous réutiliserez cet après-midi.
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 7. COMMANDES NATIVES ===================== -->
+<section class="section" id="commandes">
+  <div class="container">
+    <div class="kicker reveal">Étape 03 — Interroger le poste</div>
+    <h2 class="reveal">Les commandes natives indispensables</h2>
+    <p class="intro reveal">Windows fournit déjà des commandes (on dit des <strong>cmdlets</strong>) pour tout savoir d'un poste. <br> Aucune installation : elles sont là par défaut. <br> Voici votre boîte à outils du jour.</p>
+
+    <div class="row g-3 mt-2 verb-grid">
+      <div class="col-6 col-md-3 reveal"><div class="v-chip"><b>Get-CimInstance</b><small>infos système & matériel</small></div></div>
+      <div class="col-6 col-md-3 reveal"><div class="v-chip"><b>Get-Process</b><small>programmes en cours</small></div></div>
+      <div class="col-6 col-md-3 reveal"><div class="v-chip"><b>Get-Service</b><small>services Windows</small></div></div>
+      <div class="col-6 col-md-3 reveal"><div class="v-chip"><b>Get-NetIPConfiguration</b><small>configuration réseau</small></div></div>
+      <div class="col-6 col-md-3 reveal"><div class="v-chip"><b>Test-Connection</b><small>ping une cible</small></div></div>
+      <div class="col-6 col-md-3 reveal"><div class="v-chip"><b>Get-HotFix</b><small>mises à jour</small></div></div>
+      <div class="col-6 col-md-3 reveal"><div class="v-chip"><b>Get-LocalUser</b><small>comptes locaux</small></div></div>
+      <div class="col-6 col-md-3 reveal"><div class="v-chip"><b>Get-WinEvent</b><small>journaux d'événements</small></div></div>
+    </div>
+
+    <p class="reveal mt-4" style="color:var(--ink-muted);">Le réflexe gagnant : appeler une cmdlet, puis <strong>filtrer / trier / choisir les colonnes</strong> avec le tube <code>|</code> (la touche AltGr+6). Exemple complet et fonctionnel :</p>
+
+    <div class="code-wrap reveal" data-snippet="ex9">
+      <div class="code-head"><span class="label">EXEMPLE 9 — le top 5 des processus gourmands</span><button class="btn-copy">Copier</button></div>
+<pre class="code"><span class="k">function</span> <span class="f">Show-Top5</span> {
+    <span class="c"># 1) on recupere tous les processus</span>
+    <span class="f">Get-Process</span> |
+        <span class="c"># 2) on les trie par memoire decroissante</span>
+        <span class="f">Sort-Object</span> WorkingSet -Descending |
+        <span class="c"># 3) on garde les 5 premiers + 3 colonnes</span>
+        <span class="f">Select-Object</span> -First <span class="n">5</span> ProcessName, Id,
+            @{ N = <span class="s">"Mem(Mo)"</span>; E = { [math]::Round(<span class="v">$_</span>.WorkingSet / 1MB, <span class="n">1</span>) } } |
+        <span class="c"># 4) on affiche un joli tableau</span>
+        <span class="f">Format-Table</span> -AutoSize
+}
+
+<span class="f">Show-Top5</span></pre>
+    </div>
+    <div class="run-row reveal">
+      <button class="btn-run" data-target="out9">▶ Voir le résultat (exemple)</button>
+      <div class="console-out" id="out9"><span class="og">ProcessName      Id  Mem(Mo)</span>
+<span class="ot">-----------      --  -------
+chrome         8124    742,3
+Teams          4980    531,8
+explorer       2210    188,4
+Code           7702    164,9
+powershell     9356     96,2</span></div>
+    </div>
+
+    <div class="callout info reveal">
+      <div class="t">ℹ️ Le tube | en une phrase</div>
+      Le caractère <code>|</code> veut dire « <strong>prends le résultat de gauche et passe-le à droite</strong> ». <br> On enchaîne ainsi : récupérer → trier → choisir → afficher.
+    </div>
+  </div>
+</section>
+
+<!-- ===================== QUIZ ===================== -->
+<section class="section" id="quiz">
+  <div class="container">
+    <div class="kicker reveal">Vérifions ensemble</div>
+    <h2 class="reveal">Mini-quiz de fin de matinée</h2>
+    <p class="intro reveal">Cliquez sur la bonne réponse. Vous saurez tout de suite si c'est juste, avec une explication.</p>
+
+    <div class="quiz mt-4 reveal" id="quizBox"></div>
+    <div class="quiz-score reveal" id="quizScore" style="display:none;"></div>
+  </div>
+</section>
+
+<!-- ===================== ATELIER APRES-MIDI ===================== -->
+<section class="section" id="atelier">
+  <div class="container">
+    <div class="kicker reveal">Étape 04 — L'atelier de l'après-midi</div>
+    <h2 class="reveal">À vous de construire : le mini-outil de diagnostic</h2>
+    <p class="intro reveal">Objectif : assembler vos propres fonctions dans un menu. <br> Suivez la check-list dans l'ordre. Cochez chaque étape réussie — la barre de progression vous suit.</p>
+
+    <div class="progress-thin mt-4 reveal"><span id="barFill"></span></div>
+    <p class="mt-2 reveal" style="color:var(--ink-muted); font-family:var(--f-mono); font-size:.92rem;"><span id="barLabel">0 / 7</span> étapes validées</p>
+
+    <div class="checklist mt-3">
+      <div class="item reveal"><div class="box">✓</div><div class="txt"><b>1. Le squelette.</b> Créez un fichier <code>Diagnostic.ps1</code> et écrivez les fonctions utilitaires <code>Show-Entete</code> et <code>Wait-Pause</code>.</div></div>
+      <div class="item reveal"><div class="box">✓</div><div class="txt"><b>2. Les couleurs.</b> En haut du fichier, définissez vos variables de thème : <code>$CTexte</code>, <code>$CTitre</code>, <code>$CBordure</code>.</div></div>
+      <div class="item reveal"><div class="box">✓</div><div class="txt"><b>3. Première section.</b> Écrivez <code>Show-Infos</code> (nom machine, système, RAM) avec <code>Get-CimInstance</code>.</div></div>
+      <div class="item reveal"><div class="box">✓</div><div class="txt"><b>4. Deux sections de plus.</b> Ajoutez <code>Show-Disques</code> et <code>Show-Processus</code> sur le modèle de l'exemple 9.</div></div>
+      <div class="item reveal"><div class="box">✓</div><div class="txt"><b>5. Une interaction.</b> Faites <code>Show-Ping</code> qui demande une cible avec <code>Read-Host</code> et teste avec <code>Test-Connection</code>.</div></div>
+      <div class="item reveal"><div class="box">✓</div><div class="txt"><b>6. Le menu.</b> Écrivez <code>Show-Menu</code> qui liste les options, puis une boucle <code>do { } while</code> avec un <code>switch</code>.</div></div>
+      <div class="item reveal"><div class="box">✓</div><div class="txt"><b>7. Le test final.</b> Lancez votre script, naviguez dans le menu, et quittez avec l'option 0. Bravo !</div></div>
+    </div>
+
+    <!-- Modele de menu fourni -->
+    <p class="reveal mt-4" style="color:var(--ink-muted);">Si vous bloquez sur la boucle du menu, voici le <strong>modèle de référence</strong> à adapter :</p>
+    <div class="code-wrap reveal" data-snippet="exmenu">
+      <div class="code-head"><span class="label">MODÈLE — la boucle du menu</span><button class="btn-copy">Copier</button></div>
+<pre class="code"><span class="k">do</span> {
+    <span class="c"># On efface l'ecran a chaque tour</span>
+    <span class="f">Clear-Host</span>
+    <span class="c"># On affiche le menu (a creer dans Show-Menu)</span>
+    <span class="f">Show-Menu</span>
+    <span class="c"># On lit le choix de l'utilisateur</span>
+    <span class="v">$choix</span> = <span class="f">Read-Host</span> <span class="s">" Votre choix"</span>
+    <span class="c"># On aiguille vers la bonne fonction</span>
+    <span class="k">switch</span> (<span class="v">$choix</span>) {
+        <span class="s">"1"</span> { <span class="f">Show-Infos</span> }
+        <span class="s">"2"</span> { <span class="f">Show-Disques</span> }
+        <span class="s">"3"</span> { <span class="f">Show-Processus</span> }
+        <span class="s">"4"</span> { <span class="f">Show-Ping</span> }
+        <span class="s">"0"</span> { <span class="f">Write-Host</span> <span class="s">" Au revoir !"</span> -ForegroundColor <span class="s">Yellow</span> }
+        <span class="k">default</span> { <span class="f">Write-Host</span> <span class="s">" Choix invalide."</span> -ForegroundColor <span class="s">Red</span> }
+    }
+}
+<span class="c"># On recommence tant que ce n'est pas 0</span>
+<span class="k">while</span> (<span class="v">$choix</span> -ne <span class="s">"0"</span>)</pre>
+    </div>
+
+    <div class="callout tip reveal">
+      <div class="t">✅ Comment lancer mon script ?</div>
+      Enregistrez votre fichier en <code>.ps1</code>. <br> Clic droit dessus → « Exécuter avec PowerShell ». <br> Ou, dans la console : <code>powershell -ExecutionPolicy Bypass -File .\Diagnostic.ps1</code>. <br>
+      <p>Pour plus de détails sur comment construire votre script, rendez-vous sur le dépôt Github suivant : <a href="https://pythonman83.github.io/enonce-atelier/" target="_blank">Enoncé atelier</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MEMO ===================== -->
+<section class="section" id="memo">
+  <div class="container">
+    <div class="kicker reveal">À garder sous les yeux</div>
+    <h2 class="reveal">La carte mémo</h2>
+    <div class="card-glass reveal mt-3 memo">
+      <div><span class="lbl">Définir</span>  → <code>function Verbe-Nom { ... }</code></div>
+      <div><span class="lbl">Appeler</span>  → <code>Verbe-Nom</code></div>
+      <div><span class="lbl">Afficher</span> → <code>Write-Host "texte" -ForegroundColor Yellow</code></div>
+      <div><span class="lbl">Variable</span> → <code>$nom = "valeur"</code> &nbsp;puis&nbsp; <code>"Bonjour $nom"</code></div>
+      <div><span class="lbl">Propriété</span>→ <code>"$($os.Caption)"</code></div>
+      <div><span class="lbl">Paramètre</span>→ <code>param( [string]$Prenom )</code></div>
+      <div><span class="lbl">Question</span> → <code>$rep = Read-Host "Votre choix"</code></div>
+      <div><span class="lbl">Enchaîner</span>→ <code>Get-Process | Sort-Object ... | Format-Table</code></div>
+      <div><span class="lbl">Menu</span>     → <code>do { switch ($c) {...} } while ($c -ne "0")</code></div>
+    </div>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>MODE&nbsp;83 — Centre de formation, Draguignan · Module TSSR</div>
+    <div style="font-family:var(--f-mono); font-size:.85rem;">Cours : Les fonctions PowerShell · Natif Windows 10/11</div>
+  </div>
+</footer>
+
+<!-- Bouton ascenseur retour haut -->
+<div id="elevator" role="button" tabindex="0" aria-label="Remonter en haut de la page" title="Retour en haut">
+  <svg viewBox="0 0 24 24" fill="none"><path class="arr" d="M12 19V6M6 12l6-6 6 6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <small>HAUT</small>
+</div>
+
+<script>
+/* =================================================================
+   1. Animation de la console du hero (effet machine a ecrire)
+   ================================================================= */
+(function(){
+  const term = document.getElementById('heroTerm');
+  if(!term) return;
+  const lines = [
+    {h:'<span class="prompt">PS&gt;</span> <span class="kw">function</span> <span class="cmd">Show-Bonjour</span> {'},
+    {h:'<span class="prompt">&gt;&gt;</span>     <span class="cmd">Write-Host</span> <span class="str">"Bonjour les stagiaires !"</span>'},
+    {h:'<span class="prompt">&gt;&gt;</span> }'},
+    {h:'<span class="prompt">PS&gt;</span> <span class="cmd">Show-Bonjour</span>'},
+    {h:'<span class="out">Bonjour les stagiaires !</span>'},
+    {h:'<span class="prompt">PS&gt;</span> <span class="cur"></span>'}
+  ];
+  let i = 0;
+  function next(){
+    if(i >= lines.length) return;
+    const p = document.createElement('p');
+    p.className = 'line';
+    p.innerHTML = lines[i].h;
+    term.appendChild(p);
+    i++;
+    setTimeout(next, i === lines.length ? 0 : 520);
+  }
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    lines.forEach(l=>{ const p=document.createElement('p'); p.className='line'; p.innerHTML=l.h; term.appendChild(p); });
+  } else {
+    setTimeout(next, 350);
+  }
+})();
+
+/* =================================================================
+   2. Boutons "Copier" sur chaque bloc de code
+   ================================================================= */
+document.querySelectorAll('.code-wrap').forEach(wrap=>{
+  const btn = wrap.querySelector('.btn-copy');
+  const pre = wrap.querySelector('pre.code');
+  if(!btn || !pre) return;
+  btn.addEventListener('click', ()=>{
+    const text = pre.innerText;
+    navigator.clipboard.writeText(text).then(()=>{
+      btn.textContent = 'Copié ✓';
+      btn.classList.add('done');
+      setTimeout(()=>{ btn.textContent='Copier'; btn.classList.remove('done'); }, 1600);
+    }).catch(()=>{
+      // Solution de repli si le presse-papiers est bloque
+      const r = document.createRange(); r.selectNode(pre);
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      try{ document.execCommand('copy'); btn.textContent='Copié ✓'; btn.classList.add('done'); }catch(e){}
+      sel.removeAllRanges();
+      setTimeout(()=>{ btn.textContent='Copier'; btn.classList.remove('done'); }, 1600);
+    });
+  });
+});
+
+/* =================================================================
+   3. Boutons "Voir le résultat" : revele la console simulee
+   ================================================================= */
+document.querySelectorAll('.btn-run').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const out = document.getElementById(btn.dataset.target);
+    if(!out) return;
+    const open = out.classList.toggle('show');
+    btn.textContent = open ? '▼ Masquer le résultat' : '▶ Voir le résultat';
+  });
+});
+
+/* =================================================================
+   4. Quiz interactif
+   ================================================================= */
+(function(){
+  const data = [
+    { q:"Comment nomme-t-on correctement une fonction PowerShell ?",
+      o:["nom_fonction","Verbe-Nom (ex : Show-Disques)","fonction.nom()","NomVerbe"],
+      a:1, e:"La convention officielle est Verbe-Nom, avec un tiret. Ex : Get-Process, Show-Infos." },
+    { q:"Que se passe-t-il si on DÉFINIT une fonction sans l'APPELER ?",
+      o:["Elle s'exécute automatiquement","Une erreur s'affiche","Rien ne s'affiche : il faut écrire son nom pour la lancer","Windows redémarre"],
+      a:2, e:"Définir = ranger la fiche recette. Il faut appeler (écrire le nom) pour l'exécuter." },
+    { q:"Quelle commande affiche du texte à l'écran ?",
+      o:["Read-Host","Write-Host","Print-Text","Echo-Line"],
+      a:1, e:"Write-Host affiche du texte. On le colore avec -ForegroundColor." },
+    { q:"Par quel symbole commence toujours une variable ?",
+      o:["@","#","$","&"],
+      a:2, e:"Toutes les variables PowerShell commencent par $ : $nom, $os, $choix…" },
+    { q:"Comment récupérer la réponse saisie par l'utilisateur ?",
+      o:["Get-Input","Read-Host","Ask-User","Input-Read"],
+      a:1, e:"Read-Host pose une question et renvoie la saisie, qu'on range dans une variable." },
+    { q:"À quoi sert le tube  |  entre deux commandes ?",
+      o:["À additionner des nombres","À passer le résultat de gauche vers la commande de droite","À créer une variable","À mettre en commentaire"],
+      a:1, e:"Le tube enchaîne : récupérer | trier | choisir | afficher." }
+  ];
+  const box = document.getElementById('quizBox');
+  const scoreEl = document.getElementById('quizScore');
+  let answered = 0, correct = 0;
+
+  data.forEach((item, idx)=>{
+    const q = document.createElement('div');
+    q.className = 'q';
+    q.innerHTML = '<div class="qn">QUESTION '+(idx+1)+' / '+data.length+'</div><p class="qt">'+item.q+'</p>';
+    const fb = document.createElement('div'); fb.className='feedback';
+    item.o.forEach((opt,oi)=>{
+      const b = document.createElement('button');
+      b.className='opt'; b.textContent=opt;
+      b.addEventListener('click', ()=>{
+        if(q.dataset.done) return;
+        q.dataset.done = '1';
+        answered++;
+        const buttons = q.querySelectorAll('.opt');
+        buttons.forEach(x=>x.disabled=true);
+        if(oi===item.a){
+          b.classList.add('correct'); correct++;
+          fb.style.color='var(--ok)'; fb.textContent='✓ Bravo. '+item.e;
+        } else {
+          b.classList.add('wrong');
+          buttons[item.a].classList.add('correct');
+          fb.style.color='var(--alert)'; fb.textContent='✗ Pas tout à fait. '+item.e;
+        }
+        if(answered===data.length){
+          scoreEl.style.display='block';
+          let msg = correct===data.length ? "Parfait, vous êtes prêt pour l'atelier !"
+                  : correct>=4 ? "Très bien, relisez juste la carte mémo."
+                  : "Bon début — reprenez les sections avant l'atelier.";
+          scoreEl.textContent = 'Score : '+correct+' / '+data.length+'  —  '+msg;
+        }
+      });
+      q.appendChild(b);
+    });
+    q.appendChild(fb);
+    box.appendChild(q);
+  });
+})();
+
+/* =================================================================
+   5. Check-list de l'atelier + barre de progression
+   ================================================================= */
+(function(){
+  const items = document.querySelectorAll('.checklist .item');
+  const fill = document.getElementById('barFill');
+  const label = document.getElementById('barLabel');
+  const total = items.length;
+  function refresh(){
+    const done = document.querySelectorAll('.checklist .item.done').length;
+    fill.style.width = (done/total*100)+'%';
+    label.textContent = done+' / '+total;
+  }
+  items.forEach(it=>{
+    it.addEventListener('click', ()=>{ it.classList.toggle('done'); refresh(); });
+  });
+  refresh();
+})();
+
+/* =================================================================
+   6. Bouton ascenseur : sons depart/arrivee (Web Audio API)
+   ================================================================= */
+(function(){
+  const elev = document.getElementById('elevator');
+  let actx = null;
+  function ac(){ if(!actx){ actx = new (window.AudioContext||window.webkitAudioContext)(); } return actx; }
+  function tone(freq, start, dur, type, vol){
+    const c = ac();
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    o.connect(g); g.connect(c.destination);
+    const t = c.currentTime + start;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol||0.18, t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.start(t); o.stop(t+dur+0.02);
+  }
+  // Son de DEPART : note qui monte (porte qui se ferme)
+  function departure(){ tone(440,0,0.12,'sine',0.16); tone(660,0.10,0.16,'sine',0.16); }
+  // Son d'ARRIVEE : petit "ding" clair (l'ascenseur arrive)
+  function arrival(){ tone(880,0,0.10,'triangle',0.16); tone(1320,0.08,0.22,'triangle',0.14); }
+
+  elev.addEventListener('click', ()=>{
+    try{ departure(); }catch(e){}
+    window.scrollTo({ top:0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto':'smooth' });
+    setTimeout(()=>{ try{ arrival(); }catch(e){} }, 650);
+  });
+  elev.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); elev.click(); } });
+
+  // Apparition du bouton au defilement
+  window.addEventListener('scroll', ()=>{
+    if(window.scrollY > 420) elev.classList.add('show'); else elev.classList.remove('show');
+  }, {passive:true});
+})();
+
+/* =================================================================
+   7. Reveal au defilement + lien actif dans la nav
+   ================================================================= */
+(function(){
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
+  }, { threshold:0.12 });
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  // Nav active selon la section visible
+  const sections = document.querySelectorAll('section[id]');
+  const links = document.querySelectorAll('.topbar .nav-link');
+  const spy = new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){
+        const id = en.target.id;
+        links.forEach(l=>l.classList.toggle('active', l.getAttribute('href')==='#'+id));
+      }
+    });
+  }, { rootMargin:'-45% 0px -50% 0px' });
+  sections.forEach(s=>spy.observe(s));
+})();
+</script>
+
+<!-- Bootstrap JS (facultatif ici, charge pour la grille responsive complete) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
